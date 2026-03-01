@@ -1,0 +1,383 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============== AUTH & USERS ==============
+
+model User {
+  id             String             @id @default(cuid())
+  email          String             @unique
+  name           String?
+  hashedPassword String?
+  image          String?
+  emailVerified  DateTime?
+
+  // Subscription
+  tier                   Tier               @default(FREE)
+  razorpayCustomerId     String?            @unique
+  razorpaySubscriptionId String?            @unique
+  subscriptionStatus     SubscriptionStatus @default(INACTIVE)
+  subscriptionStart      DateTime?
+  subscriptionEnd        DateTime?
+
+  // Relations
+  accounts        Account[]
+  sessions        Session[]
+  resumes         Resume[]
+  atsScans        AtsScan[]
+  tailoredResumes TailoredResume[]
+  coverLetters    CoverLetter[]
+  savedJobs       SavedJob[]
+  applications    Application[]
+
+  // Admin analytics
+  lastActiveAt DateTime @default(now())
+  signupSource String?
+
+  // Password reset
+  resetToken       String?
+  resetTokenExpiry DateTime?
+
+  // Relations (additional)
+  analyticsEvents AnalyticsEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([tier])
+  @@index([createdAt])
+}
+
+enum Tier {
+  FREE
+  SMART
+  INTELLIGENCE
+}
+
+enum SubscriptionStatus {
+  INACTIVE
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  PAUSED
+}
+
+// NextAuth models
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============== RESUMES ==============
+
+model Resume {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName String
+  fileUrl  String
+  fileType String?
+  fileSize Int
+
+  rawText    String @db.Text
+  parsedData Json
+
+  isDefault Boolean @default(false)
+
+  atsScans        AtsScan[]
+  tailoredResumes TailoredResume[]
+  coverLetters    CoverLetter[]
+  applications    Application[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ============== ATS ENGINE ==============
+
+model AtsScan {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId String
+  resume   Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  jobDescriptionText String? @db.Text
+  jobTitle           String?
+  company            String?
+
+  overallScore     Int
+  formatScore      Int
+  keywordScore     Int
+  impactScore      Int
+  sectionScore     Int
+  readabilityScore Int
+
+  gaps            Json
+  strengths       Json
+  sectionAnalysis Json
+
+  isATSFriendly Boolean
+  parsingIssues Json
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([resumeId])
+  @@index([createdAt])
+}
+
+// ============== TAILORED RESUMES (Tier 2+) ==============
+
+model TailoredResume {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId String
+  resume   Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  jobDescription  String  @db.Text
+  targetRole      String?
+  targetCompany   String?
+  jobUrl          String?
+
+  originalContent Json?
+  tailoredContent Json
+  tailoredFileUrl String?
+  changesSummary  Json?
+
+  atsScoreBefore Int?
+  atsScoreAfter  Int?
+  keywordsAdded  Json?
+  bulletsRewritten Int @default(0)
+
+  iterationCount Int @default(1)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ============== COVER LETTERS (Tier 2+) ==============
+
+model CoverLetter {
+  id       String  @id @default(cuid())
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId String?
+  resume   Resume? @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  company        String?
+  role           String?
+  jobDescription String  @db.Text
+
+  content String @db.Text
+  tone    String @default("professional")
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// SavedJob model follows
+// ============== JOB TRACKING (Tier 3) ==============
+
+model SavedJob {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title    String
+  company  String
+  location String?
+  salary   String?
+  salaryMin Int?
+  salaryMax Int?
+  currency  String? @default("INR")
+  type      JobType?
+  remote    RemoteType?
+
+  description String @db.Text
+  url         String
+  source      String
+  postedAt    DateTime?
+
+  matchScore    Int?
+  matchAnalysis Json?
+
+  application Application?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([matchScore])
+  @@index([createdAt])
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
+enum RemoteType {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+model Application {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savedJobId String?  @unique
+  savedJob   SavedJob? @relation(fields: [savedJobId], references: [id], onDelete: SetNull)
+  resumeId   String?
+  resume     Resume?  @relation(fields: [resumeId], references: [id])
+
+  company   String
+  role      String
+  url       String?
+  source    String?
+  status    ApplicationStatus @default(SAVED)
+  appliedDate DateTime?
+  responseAt  DateTime?
+
+  resumeVersion   String?
+  coverLetterUsed Boolean @default(false)
+
+  notes  String? @db.Text
+  events ApplicationEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ApplicationStatus {
+  SAVED
+  APPLYING
+  APPLIED
+  VIEWED
+  INTERVIEWING
+  OFFERED
+  REJECTED
+  WITHDRAWN
+  ACCEPTED
+}
+
+model ApplicationEvent {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  type String
+  data Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([applicationId])
+}
+
+// ============== ADMIN ANALYTICS ==============
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  event     String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([event])
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model AdminDailyStats {
+  id   String   @id @default(cuid())
+  date DateTime @unique @db.Date
+
+  newUsers          Int @default(0)
+  activeUsers       Int @default(0)
+  totalScans        Int @default(0)
+  totalTailored     Int @default(0)
+  totalApplications Int @default(0)
+
+  revenueINR           Int @default(0)
+  newSubscriptions     Int @default(0)
+  churnedSubscriptions Int @default(0)
+
+  tierBreakdown Json
+
+  @@index([date])
+}
+
+// ============== AGGREGATED JOB LISTINGS ==============
+
+model JobListing {
+  id          String    @id @default(cuid())
+  title       String
+  company     String
+  location    String?
+  salary      String?
+  description String?   @db.Text
+  url         String    @unique
+  source      String
+  tags        String[]
+  postedAt    DateTime?
+  active      Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([source])
+  @@index([active])
+  @@index([createdAt])
+}

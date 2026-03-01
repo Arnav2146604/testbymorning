@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd:*)",
+      "Bash(ls:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(cd \"C:\\\\Users\\\\princ\\\\Downloads\\\\hiredbymorning-complete\\\\hiredbymorning\" && npm run test 2>&1)",
+      "Bash(pkill:*)",
+      "Bash(curl:*)",
+      "Bash(cd C:\\\\Users\\\\princ\\\\Downloads\\\\hiredbymorning-complete\\\\hiredbymorning:*)",
+      "Bash(node:*)"
+    ]
+  }
+}
