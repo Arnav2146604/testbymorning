@@ -11,7 +11,7 @@
     },
     {
       "path": "/api/cron/job-feed",
-      "schedule": "0 */4 * * *"
+      "schedule": "0 8 * * *"
     }
   ],
   "headers": [
