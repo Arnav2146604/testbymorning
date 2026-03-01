@@ -40,17 +40,17 @@ export async function POST(req: NextRequest) {
     if (resumeId) {
       const resume = await prisma.resume.findFirst({
         where: { id: resumeId, userId: session.user.id },
-        select: { parsedContent: true },
+        select: { parsedData: true },
       });
-      resumeContent = resume?.parsedContent as unknown as StructuredResume;
+      resumeContent = resume?.parsedData as unknown as StructuredResume;
     } else {
       // Use latest resume
       const latest = await prisma.resume.findFirst({
         where: { userId: session.user.id },
         orderBy: { createdAt: "desc" },
-        select: { parsedContent: true },
+        select: { parsedData: true },
       });
-      resumeContent = latest?.parsedContent as unknown as StructuredResume;
+      resumeContent = latest?.parsedData as unknown as StructuredResume;
     }
 
     if (!resumeContent) {
@@ -75,10 +75,11 @@ export async function POST(req: NextRequest) {
       .replace("{{ROLE}}", roleName || "this position");
 
     // Generate cover letter
-    const coverLetterText = await callClaude(prompt, {
-      maxTokens: 2000,
-      temperature: 0.7,
-    });
+    const coverLetterText = await callClaude(
+      "You are an expert career coach who writes compelling, tailored cover letters.",
+      prompt,
+      { maxTokens: 2000, temperature: 0.7 }
+    );
 
     if (!coverLetterText) {
       return NextResponse.json(

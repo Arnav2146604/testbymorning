@@ -144,7 +144,7 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            <Button type="submit" variant="primary" className="w-full" isLoading={loading}>
+            <Button type="submit" variant="primary" className="w-full" loading={loading}>
               Sign in <ArrowRight size={16} />
             </Button>
           </form>

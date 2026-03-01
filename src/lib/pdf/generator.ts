@@ -261,7 +261,7 @@ export async function generateResumePDF(
 
   try {
     // Dynamic import to avoid bundling Puppeteer in client
-    const puppeteer = await import(/* webpackIgnore: true */ "puppeteer");
+    const puppeteer = await import(/* webpackIgnore: true */ "puppeteer" as any);
     const browser = await puppeteer.launch({
       headless: true,
       args: ["--no-sandbox", "--disable-setuid-sandbox"],

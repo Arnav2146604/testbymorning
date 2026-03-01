@@ -11,7 +11,10 @@
       "Bash(pkill:*)",
       "Bash(curl:*)",
       "Bash(cd C:\\\\Users\\\\princ\\\\Downloads\\\\hiredbymorning-complete\\\\hiredbymorning:*)",
-      "Bash(node:*)"
+      "Bash(node:*)",
+      "Bash(npx next:*)",
+      "Bash(rm:*)",
+      "Bash(npx tsc:*)"
     ]
   }
 }

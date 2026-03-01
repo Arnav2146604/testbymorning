@@ -195,7 +195,7 @@ export default function UpgradePage() {
                 variant={isCurrentPlan ? "glass" : plan.popular ? "primary" : "glass"}
                 className="w-full"
                 disabled={isCurrentPlan || isDowngrade}
-                isLoading={loading === plan.id}
+                loading={loading === plan.id}
                 onClick={() => handleUpgrade(plan.id)}
               >
                 {isCurrentPlan

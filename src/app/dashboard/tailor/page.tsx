@@ -43,12 +43,10 @@ export default function TailorPage() {
   const [result, setResult] = useState<TailorResult | null>(null);
   const [error, setError] = useState("");
 
-  const handleFileDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      setFile(acceptedFiles[0]);
-      setResult(null);
-      setError("");
-    }
+  const handleFileDrop = useCallback((file: File) => {
+    setFile(file);
+    setResult(null);
+    setError("");
   }, []);
 
   async function handleTailor() {
@@ -116,7 +114,7 @@ export default function TailorPage() {
                 Your Resume
               </h2>
               <DropZone
-                onDrop={handleFileDrop}
+                onFileAccepted={handleFileDrop}
                 accept={{ "application/pdf": [".pdf"], "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"] }}
                 maxSize={5 * 1024 * 1024}
               />
@@ -171,7 +169,7 @@ export default function TailorPage() {
                 size="lg"
                 className="w-full sm:w-auto"
                 onClick={handleTailor}
-                isLoading={tailoring}
+                loading={tailoring}
                 disabled={!file || jobDescription.trim().length < 50}
               >
                 <Wand2 size={18} />
@@ -229,7 +227,7 @@ export default function TailorPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
               <GlassCard className="text-center">
                 <p className="text-xs text-text-secondary mb-3">Original Score</p>
-                <ScoreGauge score={result.originalScore} size={140} animated />
+                <ScoreGauge score={result.originalScore} size={140} animate />
               </GlassCard>
 
               <div className="flex items-center justify-center">
@@ -241,7 +239,7 @@ export default function TailorPage() {
 
               <GlassCard className="text-center border-accent-success/20">
                 <p className="text-xs text-text-secondary mb-3">Tailored Score</p>
-                <ScoreGauge score={result.tailoredScore} size={140} animated />
+                <ScoreGauge score={result.tailoredScore} size={140} animate />
               </GlassCard>
             </div>
 

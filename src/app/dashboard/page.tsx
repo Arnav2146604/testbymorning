@@ -222,7 +222,7 @@ export default function DashboardOverview() {
             <ScoreGauge
               score={stats?.averageScore || 0}
               size={160}
-              animated={!loading}
+              animate={!loading}
             />
             <p className="text-xs text-text-secondary mt-4">
               {stats && stats.averageScore >= 80

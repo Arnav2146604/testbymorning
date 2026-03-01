@@ -111,7 +111,7 @@ export default function ProfilePage() {
               disabled
               icon={<Mail size={16} />}
             />
-            <Button type="submit" variant="primary" isLoading={saving}>
+            <Button type="submit" variant="primary" loading={saving}>
               <Save size={14} />
               Save Changes
             </Button>
@@ -139,9 +139,11 @@ export default function ProfilePage() {
                     : "Unlimited access to all features"}
               </p>
             </div>
-            <Button variant="glass" size="sm" href="/dashboard/upgrade">
-              {userTier === "FREE" ? "Upgrade" : "Manage"}
-            </Button>
+            <a href="/dashboard/upgrade">
+              <Button variant="glass" size="sm">
+                {userTier === "FREE" ? "Upgrade" : "Manage"}
+              </Button>
+            </a>
           </div>
         </GlassCard>
       </motion.div>

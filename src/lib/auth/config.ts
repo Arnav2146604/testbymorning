@@ -49,7 +49,9 @@ export const {
           email: user.email,
           name: user.name,
           image: user.image,
-        };
+          tier: user.tier,
+          subscriptionStatus: user.subscriptionStatus,
+        } as any;
       },
     }),
   ],

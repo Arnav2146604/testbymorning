@@ -1,10 +1,10 @@
 // UI Components barrel export
-export { Button } from "./Button";
-export { Input } from "./Input";
+export { default as Button } from "./Button";
+export { default as Input } from "./Input";
 export { Badge } from "./Badge";
-export { GlassCard } from "./GlassCard";
-export { DropZone } from "./DropZone";
-export { ScoreGauge } from "./ScoreGauge";
+export { default as GlassCard } from "./GlassCard";
+export { default as DropZone } from "./DropZone";
+export { default as ScoreGauge } from "./ScoreGauge";
 export { Modal, ConfirmDialog } from "./Modal";
 export { ToastContainer } from "./Toast";
 export {

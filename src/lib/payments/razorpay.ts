@@ -19,15 +19,17 @@ export async function createCustomer(userId: string, email: string, name?: strin
   const customer = await razorpay.customers.create({
     name: name || email.split("@")[0],
     email,
-    fail_existing: "0",
+    fail_existing: 0 as any,
   });
+
+  const customerId = (customer as any).id;
 
   await db.user.update({
     where: { id: userId },
-    data: { razorpayCustomerId: customer.id },
+    data: { razorpayCustomerId: customerId },
   });
 
-  return customer.id;
+  return customerId;
 }
 
 export async function createSubscription(
@@ -41,12 +43,11 @@ export async function createSubscription(
 
   const subscription = await razorpay.subscriptions.create({
     plan_id: planId,
-    customer_id: customerId,
     total_count: 12,
     quantity: 1,
-  });
+  } as any);
 
-  return subscription;
+  return subscription as any;
 }
 
 export async function cancelSubscription(subscriptionId: string) {

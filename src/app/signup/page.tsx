@@ -137,7 +137,7 @@ export default function SignupPage() {
               </button>
             </div>
 
-            <Button type="submit" variant="primary" className="w-full" isLoading={loading}>
+            <Button type="submit" variant="primary" className="w-full" loading={loading}>
               Create account <ArrowRight size={16} />
             </Button>
           </form>

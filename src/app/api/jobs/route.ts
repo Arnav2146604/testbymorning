@@ -39,12 +39,12 @@ export async function GET(req: NextRequest) {
       title: j.title,
       company: j.company,
       location: j.location || "Remote",
-      type: j.jobType || "Full-time",
+      type: j.type || "FULL_TIME",
       salary: j.salary || undefined,
-      postedAt: getRelativeTime(j.postedDate || j.createdAt),
+      postedAt: getRelativeTime(j.postedAt || j.createdAt),
       matchScore: j.matchScore || 0,
       url: j.url,
-      skills: (j.skills as string[]) || [],
+      skills: [] as string[],
       saved: true,
     }));
 

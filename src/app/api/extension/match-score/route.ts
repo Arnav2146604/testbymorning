@@ -23,17 +23,17 @@ export async function POST(req: NextRequest) {
     const latestResume = await prisma.resume.findFirst({
       where: { userId: user.userId },
       orderBy: { createdAt: "desc" },
-      select: { parsedContent: true },
+      select: { parsedData: true },
     });
 
-    if (!latestResume?.parsedContent) {
+    if (!latestResume?.parsedData) {
       return NextResponse.json(
         { error: "No resume found. Upload a resume first." },
         { status: 404 }
       );
     }
 
-    const structured = latestResume.parsedContent as unknown as StructuredResume;
+    const structured = latestResume.parsedData as unknown as StructuredResume;
     const result = calculateMatchScore(structured, jobDescription);
 
     return NextResponse.json({

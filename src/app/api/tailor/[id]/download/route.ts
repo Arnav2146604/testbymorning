@@ -66,7 +66,7 @@ export async function GET(
     const contentType = isPDF ? "application/pdf" : "text/html";
     const ext = isPDF ? "pdf" : "html";
 
-    return new NextResponse(pdfBuffer, {
+    return new NextResponse(new Uint8Array(pdfBuffer), {
       headers: {
         "Content-Type": contentType,
         "Content-Disposition": `attachment; filename="tailored-${baseName}.${ext}"`,
