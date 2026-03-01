@@ -101,7 +101,7 @@ See `prisma/schema.prisma` for full schema. Key models:
 - **AtsScan** — resumeId, overallScore, formatScore, keywordScore, impactScore, sectionScore, readabilityScore, gaps(JSON), strengths(JSON), sectionAnalysis(JSON), isATSFriendly, jobDescriptionText?
 - **TailoredResume** — resumeId, jobDescription, originalContent(JSON), tailoredContent(JSON), atsScoreBefore, atsScoreAfter, changesSummary(JSON), keywordsAdded(JSON), bulletsRewritten, iterationCount
 - **CoverLetter** — resumeId?, company, role, content, tone
-- **SavedJob** — title, company, matchScore?, source(linkedin|naukri|extension|manual)
+- **SavedJob** — title, company, location?, type(FULL_TIME etc), salary?, postedAt?, matchScore?, url?, source(linkedin|naukri|extension|manual)
 - **Application** — status(SAVED→APPLYING→APPLIED→VIEWED→INTERVIEWING→OFFERED→REJECTED→WITHDRAWN→ACCEPTED)
 - **AnalyticsEvent**, **AdminDailyStats**
 
@@ -148,15 +148,20 @@ See project structure for full list.
 | `Button` | `loading` | `isLoading` |
 | `ScoreGauge` | `animate` | `animated` |
 | `DropZone` | `onFileAccepted` | `onDrop` |
+| `Input` | `icon` | — (new prop) |
 
 Button variants: `primary|glass|danger|ghost`, sizes: `sm|md|lg`
+**Note:** `Button` does NOT have an `href` prop. Wrap in `<a>` for links.
+
+### UI Barrel Exports (`src/components/ui/index.ts`)
+Components use **default exports**: `export { default as Button } from "./Button"` (not named exports).
 
 ---
 
 ## 8. Key Library Modules
 
 ### src/lib/ai/claude.ts
-- `callClaude(prompt, system?)` → string response
+- `callClaude(system, prompt, options?)` → string response
 - `callClaudeJSON<T>(prompt, system?)` → parsed JSON (retry on parse fail)
 - Model: `claude-opus-4-6`, maxTokens: 4096, temp: 0 for JSON
 
@@ -189,6 +194,7 @@ Button variants: `primary|glass|danger|ghost`, sizes: `sm|md|lg`
 - **Providers:** Google OAuth (primary), Credentials (email/password)
 - **Strategy:** JWT (stateless)
 - **JWT callback:** Fetches current tier from DB, admin auto-upgrade to INTELLIGENCE
+- **Credentials authorize:** Returns `{id, email, name, image, tier, subscriptionStatus}` (cast as `any`)
 - **Admin:** emails in `ADMIN_EMAILS` env var get auto-upgraded + bypass rate limits + bypass tier checks
 
 ### Route Protection Pattern
@@ -267,7 +273,27 @@ npm run build                                   # Production build
 
 ## 15. Change History
 
-### 2026-03-01
+### 2026-03-01 (Vercel deploy fixes + TS fixes)
+- `next.config.js` — Removed `output: "standalone"` (incompatible with Vercel)
+- `tsconfig.json` — Added `target: "es2017"`
+- `vercel.json` — Cron job-feed schedule changed from every 4 hours to daily at 8 AM (`0 8 * * *`)
+- `src/components/ui/Input.tsx` — Added `icon` prop support (renders icon inside input with left padding)
+- `src/components/ui/index.ts` — Fixed barrel exports to use `default` imports (`export { default as Button }`)
+- `src/app/api/auth/signup/route.ts` — Fixed field name: `password` → `hashedPassword` (matches Prisma schema)
+- `src/app/api/cover-letters/route.ts` — Fixed `parsedContent` → `parsedData`, fixed `callClaude` signature to `(system, prompt, options)`
+- `src/app/api/extension/match-score/route.ts` — Fixed `parsedContent` → `parsedData`
+- `src/app/api/jobs/route.ts` — Fixed field names: `jobType` → `type`, `postedDate` → `postedAt`, `skills` → empty array fallback
+- `src/app/api/tailor/[id]/download/route.ts` — Fixed: wrap `pdfBuffer` in `new Uint8Array()` for NextResponse
+- `src/app/dashboard/page.tsx` — Fixed: `animated` → `animate` prop
+- `src/app/dashboard/profile/page.tsx` — Fixed: `isLoading` → `loading`, removed `href` from Button (wrapped in `<a>`)
+- `src/app/dashboard/tailor/page.tsx` — Fixed: `onDrop` → `onFileAccepted`, `isLoading` → `loading`, `animated` → `animate`, `handleFileDrop` signature simplified to single `File`
+- `src/app/dashboard/upgrade/page.tsx` — Fixed: `isLoading` → `loading`
+- `src/app/login/page.tsx` — Fixed: `isLoading` → `loading`
+- `src/app/signup/page.tsx` — Fixed: `isLoading` → `loading`
+- `src/lib/auth/config.ts` — Credentials authorize now returns `tier` and `subscriptionStatus` in user object
+- `src/lib/email/resend.ts` — Fallback placeholder key when `RESEND_API_KEY` not set
+- `src/lib/payments/razorpay.ts` — Type fixes with `as any` casts for Razorpay SDK compatibility
+- `src/lib/pdf/generator.ts` — Puppeteer import workaround (`as any` cast)
 - `src/lib/ai/claude.ts` — Model → `claude-opus-4-6`
 - `src/app/api/scans/route.ts` — Richer AI analysis: careerLevel, industryAlignment, writingQualityScore, atsRiskFactors, quickWins, aiSectionFeedback, jobMatchScore, criticalFixes with priority+category
 - `src/app/dashboard/scan/page.tsx` — New UI: Career Level, Writing Quality bar, Quick Wins, Critical Fixes, ATS Risk Factors, Section Feedback accordion, Job Match Score
@@ -281,7 +307,7 @@ npm run build                                   # Production build
 
 ## 16. Known Issues
 
-- **Pre-existing TS errors** in login, jobs, cover-letters, payments pages — don't prevent dev server
+- **Pre-existing TS errors** — many were fixed (login, signup, profile, tailor, upgrade, jobs, cover-letters, payments, extension). Some may remain in edge cases
 - **Local storage** (`public/uploads/`) is publicly accessible — production needs S3 signed URLs
 - **Redis not configured** — rate limits in-memory, BullMQ not running
 - **Email fails silently** — no Resend key
@@ -292,8 +318,14 @@ npm run build                                   # Production build
 
 ## 17. Deployment
 
-- `output: "standalone"` in next.config.js (Docker-ready)
-- Primary target: Vercel. Alt: Docker container.
+- `output: "standalone"` removed from next.config.js (was incompatible with Vercel). Re-add for Docker deployments.
+- Primary target: Vercel. Alt: Docker container (add back `output: "standalone"`).
+- Cron: job-feed runs daily at 8 AM UTC, daily-stats runs at midnight UTC
 - Production needs: all env vars, S3, Redis (Upstash), Razorpay live keys, Resend, Google OAuth for prod domain, Vercel cron
+
+### Key Prisma Schema Field Names (avoid mismatches)
+- `User.hashedPassword` (NOT `password`)
+- `Resume.parsedData` (NOT `parsedContent`)
+- `SavedJob.type` (NOT `jobType`), `SavedJob.postedAt` (NOT `postedDate`)
 
 *Last updated: 2026-03-01*
