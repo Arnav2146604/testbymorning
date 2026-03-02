@@ -92,7 +92,7 @@ export default function FeatureShowcase() {
             <motion.div key={i} variants={item}>
               <GlassCard className={`h-full relative ${feature.popular ? "border-accent-primary/30" : ""}`}>
                 {feature.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 badge">Most Popular</div>
+                  <div className="absolute left-1/2 -translate-x-1/2 badge">Most Popular</div>
                 )}
                 <div className={`w-12 h-12 rounded-xl bg-${feature.color}/10 flex items-center justify-center mb-5`}>
                   <feature.icon className={`w-6 h-6 text-${feature.color}`} />

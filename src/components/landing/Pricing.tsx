@@ -104,7 +104,7 @@ export default function Pricing() {
             <motion.div key={i} variants={item}>
               <GlassCard className={`h-full flex flex-col ${plan.popular ? "border-accent-primary/30 relative" : ""}`}>
                 {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 badge">Most Popular</div>
+                  <div className="absolute margin-top-3 -top-1 left-1/2 -translate-x-1/2 badge">Most Popular</div>
                 )}
                 <div className="mb-6">
                   <h3 className="text-h3 mb-2">{plan.name}</h3>
