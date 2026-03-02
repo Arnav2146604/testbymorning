@@ -9,7 +9,7 @@ import NetworkNodes from "@/components/graffiti/NetworkNodes";
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden pt-16">
+    <section className="relative min-h-screen flex items-center overflow-x-clip pt-16">
       {/* Background graffiti */}
       <CircuitPattern className="top-20 left-10" />
       <NetworkNodes className="top-0 right-0" />
