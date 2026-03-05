@@ -10,9 +10,23 @@ import NetworkNodes from "@/components/graffiti/NetworkNodes";
 export default function Hero() {
   return (
     <section className="relative min-h-screen flex items-center overflow-x-clip pt-16">
-      {/* Background graffiti */}
-      <CircuitPattern className="top-20 left-10" />
-      <NetworkNodes className="top-0 right-0" />
+      {/* Background graffiti with parallax */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1 }}
+      >
+        <CircuitPattern className="top-20 left-10" />
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1, delay: 0.2 }}
+      >
+        <NetworkNodes className="top-0 right-0" />
+      </motion.div>
       <div className="absolute inset-0 bg-gradient-to-b from-accent-primary/5 via-transparent to-transparent pointer-events-none" />
 
       <div className="section-container relative z-10">
@@ -20,7 +34,8 @@ export default function Hero() {
           {/* Left: Copy */}
           <motion.div
             initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
             <motion.div
@@ -74,9 +89,10 @@ export default function Hero() {
 
           {/* Right: Animated score mockup */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
+            initial={{ opacity: 0, scale: 0.9, y: 30, filter: "blur(10px)" }}
+            whileInView={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, delay: 0.2 }}
             className="hidden lg:flex justify-center"
           >
             <div className="glass-card p-10 relative">

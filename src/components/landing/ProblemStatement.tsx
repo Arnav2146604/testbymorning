@@ -6,8 +6,14 @@ import GlassCard from "@/components/ui/GlassCard";
 
 const container = { visible: { transition: { staggerChildren: 0.12 } } };
 const item = {
-  hidden: { opacity: 0, y: 30, filter: "blur(10px)" },
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7 } },
+  hidden: { opacity: 0, y: 30, filter: "blur(10px)", scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    scale: 1,
+    transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }
+  },
 };
 
 const problems = [
