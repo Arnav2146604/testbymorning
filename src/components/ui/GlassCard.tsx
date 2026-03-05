@@ -27,6 +27,9 @@ export default function GlassCard({
     cardRef.current.style.setProperty("--mouse-y", `${y}px`);
   }, [hover]);
 
+
+
+  
   return (
     <div
       ref={cardRef}
