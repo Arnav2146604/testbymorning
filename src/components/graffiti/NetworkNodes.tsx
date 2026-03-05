@@ -83,7 +83,7 @@ export default function NetworkNodes({ className = "" }: { className?: string })
         <line key={`l${i}`} x1="0" y1="0" x2="0" y2="0" stroke="#4F7CFF" strokeWidth="0.5" opacity="0" />
       ))}
       {Array.from({ length: 20 }, (_, i) => (
-        <circle key={`c${i}`} cx={Math.random() * 800} cy={Math.random() * 500} r="2" fill="#7C5CFC" />
+        <circle key={`c${i}`} cx="0" cy="0" r="2" fill="#7C5CFC" />
       ))}
     </svg>
   );

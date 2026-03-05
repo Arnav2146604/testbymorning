@@ -6,8 +6,18 @@ import GlassCard from "@/components/ui/GlassCard";
 
 const container = { visible: { transition: { staggerChildren: 0.12 } } };
 const item = {
-  hidden: { opacity: 0, y: 30, filter: "blur(10px)" },
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7 } },
+  hidden: { opacity: 0, y: 30, filter: "blur(10px)", scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    scale: 1,
+    transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }
+  },
+};
+const hoverEffect = {
+  whileHover: { scale: 1.02, y: -5 },
+  transition: { duration: 0.3, ease: "easeOut" },
 };
 
 const features = [
@@ -89,7 +99,7 @@ export default function FeatureShowcase() {
           className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
           {features.map((feature, i) => (
-            <motion.div key={i} variants={item}>
+            <motion.div key={i} variants={item} whileHover={{ scale: 1.02, y: -5 }} transition={{ duration: 0.3 }}>
               <GlassCard className={`h-full relative ${feature.popular ? "border-accent-primary/30" : ""}`}>
                 {feature.popular && (
                   <div className="absolute left-1/2 -translate-x-1/2 badge">Most Popular</div>
