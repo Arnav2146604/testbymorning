@@ -5,8 +5,15 @@ import { Upload, BarChart3, Wand2, Rocket } from "lucide-react";
 
 const container = { visible: { transition: { staggerChildren: 0.15 } } };
 const item = {
-  hidden: { opacity: 0, y: 30, filter: "blur(10px)" },
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7 } },
+  hidden: { opacity: 0, y: 30, filter: "blur(10px)", scale: 0.95, rotateY: -10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    scale: 1,
+    rotateY: 0,
+    transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }
+  },
 };
 
 const steps = [
@@ -43,7 +50,7 @@ export default function HowItWorks() {
           className="grid grid-cols-1 md:grid-cols-4 gap-6"
         >
           {steps.map((step, i) => (
-            <motion.div key={i} variants={item} className="relative">
+            <motion.div key={i} variants={item} whileHover={{ scale: 1.05, y: -8 }} transition={{ duration: 0.3 }} className="relative">
               <div className="flex flex-col items-center text-center">
                 <div className="relative mb-6">
                   <div className="w-16 h-16 rounded-2xl bg-accent-primary/10 flex items-center justify-center">
